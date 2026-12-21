@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#11151d" />
+  <meta name="description" content="Sri Siva Gita — offline Tamil and Sanskrit reading PWA." />
   <title>Siva Gita — Offline PWA</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./styles.css" />
@@ -15,13 +17,12 @@
     <div class="actions">
       <button id="exportBtn" type="button" class="ghost-btn">Export JSON</button>
       <label class="ghost-btn file-label">
-        Import JSON <input id="importInput" type="file" accept="application/json" hidden />
+        Import JSON <input id="importInput" type="file" accept="application/json,.json" hidden />
       </label>
     </div>
   </header>
 
   <main class="container">
-    <!-- View 1: Chapter Icon Grid -->
     <section id="homeView" class="view">
       <div class="hero">
         <h1>Sri Siva Gita</h1>
@@ -30,26 +31,24 @@
       <div id="chapterGrid" class="chapter-grid"></div>
     </section>
 
-    <!-- View 2: Chapter Reader -->
     <section id="chapterView" class="view hidden">
       <div class="chapter-nav">
         <button id="backBtn" type="button" class="ghost-btn">← All Chapters</button>
         <span id="chapterCounter" class="muted"></span>
       </div>
-
       <div id="chapterTitleBlock" class="chapter-title-block"></div>
-
       <section id="audioSection" class="audio-card"></section>
-
       <div class="lang-tabs" role="tablist" aria-label="Script language">
         <button id="tabTamil" type="button" role="tab" aria-selected="true" class="tab-btn active">Tamil (தமிழ்)</button>
         <button id="tabSanskrit" type="button" role="tab" aria-selected="false" class="tab-btn">Sanskrit (संस्कृतम्)</button>
       </div>
-
       <section id="scriptPanel" class="script-panel" role="tabpanel"></section>
+      <div class="chapter-pager">
+        <button id="prevChapterBtn" type="button" class="ghost-btn">← Previous chapter</button>
+        <button id="nextChapterBtn" type="button" class="ghost-btn">Next chapter →</button>
+      </div>
     </section>
   </main>
-
   <script src="./app.js"></script>
 </body>
 </html>

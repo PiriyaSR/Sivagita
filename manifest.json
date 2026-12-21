@@ -1,9 +1,10 @@
 {
-  "name": "Siva Gita Reader",
+  "name": "Sri Siva Gita",
   "short_name": "Siva Gita",
-  "start_url": "./index.html",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#11151d",
-  "theme_color": "#d49b35",
-  "description": "Offline-first Siva Gita PWA with icon-grid chapter index, audio player, and full Tamil/Sanskrit tabs."
+  "theme_color": "#11151d",
+  "description": "Offline Tamil and Sanskrit reading edition of Sri Siva Gita."
 }
