@@ -1,54 +1,68 @@
 <!doctype html>
-<html lang="en">
+<html lang="ta">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#11151d" />
-  <meta name="description" content="Sri Siva Gita — offline Tamil and Sanskrit reading PWA." />
-  <title>Siva Gita — Offline PWA</title>
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./styles.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#26352c">
+  <meta name="description" content="Offline-first Sri Siva Gita reader · Chapters 1–3.">
+  <title>Sri Siva Gita</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">
-      <button id="homeBtn" type="button" class="brand-btn">ॐ சிவகீதை • शिवगीता</button>
-    </div>
-    <div class="actions">
-      <button id="exportBtn" type="button" class="ghost-btn">Export JSON</button>
-      <label class="ghost-btn file-label">
-        Import JSON <input id="importInput" type="file" accept="application/json,.json" hidden />
-      </label>
+    <button id="homeBtn" class="brand" type="button" aria-label="Go to home">ॐ <span>சிவகீதை</span> · शिवगीता</button>
+    <div class="top-actions">
+      <button id="exportBtn" class="quiet-button" type="button">Backup</button>
+      <label class="quiet-button import-label">Restore<input id="importInput" type="file" accept="application/json,.json" hidden></label>
     </div>
   </header>
 
-  <main class="container">
-    <section id="homeView" class="view">
-      <div class="hero">
-        <h1>Sri Siva Gita</h1>
-        <p>Select a chapter icon to open its audio track and full Tamil or Sanskrit script. Time-syncing is deferred.</p>
+  <main class="page-shell">
+    <section id="homeView" aria-labelledby="homeTitle">
+      <div class="intro">
+        <p class="eyebrow">பாராயணம் · अध्ययनम्</p>
+        <h1 id="homeTitle">Sri Siva Gita</h1>
+        <p class="intro-copy">Read the Sanskrit verses in Tamil script. Chapters 1–3 are included in this edition.</p>
+        <p id="offlineStatus" class="status-line" role="status">Checking offline availability…</p>
       </div>
-      <div id="chapterGrid" class="chapter-grid"></div>
+      <div id="chapterGrid" class="chapter-grid" aria-label="Three available chapters"></div>
     </section>
 
-    <section id="chapterView" class="view hidden">
-      <div class="chapter-nav">
-        <button id="backBtn" type="button" class="ghost-btn">← All Chapters</button>
-        <span id="chapterCounter" class="muted"></span>
+    <section id="chapterView" class="hidden" aria-labelledby="chapterTitle">
+      <div class="chapter-toolbar">
+        <button id="backBtn" class="back-button" type="button">← All chapters</button>
+        <span id="chapterCounter" class="eyebrow"></span>
       </div>
-      <div id="chapterTitleBlock" class="chapter-title-block"></div>
-      <section id="audioSection" class="audio-card"></section>
-      <div class="lang-tabs" role="tablist" aria-label="Script language">
-        <button id="tabTamil" type="button" role="tab" aria-selected="true" class="tab-btn active">Tamil (தமிழ்)</button>
-        <button id="tabSanskrit" type="button" role="tab" aria-selected="false" class="tab-btn">Sanskrit (संस्कृतम्)</button>
+      <header class="chapter-heading">
+        <p id="chapterTitleEn" class="eyebrow"></p>
+        <h1 id="chapterTitle"></h1>
+        <p id="chapterTitleSa" class="subtitle"></p>
+      </header>
+
+      <section id="audioSection" class="audio-card" aria-label="Chapter audio"></section>
+
+      <div class="reader-toolbar">
+        <div class="language-tabs" role="tablist" aria-label="Script format">
+          <button id="tabTamil" class="language-tab active" type="button" role="tab" aria-selected="true" aria-controls="scriptPanel">தமிழ் எழுத்தில் சம்ஸ்கிருதம்</button>
+          
+          <button id="tabSanskrit" class="language-tab" type="button" hidden> </button>
+        </div>
+        <div class="text-size-tools" aria-label="Text size">
+          <button id="decreaseText" type="button" aria-label="Decrease text size">A−</button>
+          <button id="increaseText" type="button" aria-label="Increase text size">A+</button>
+        </div>
       </div>
-      <section id="scriptPanel" class="script-panel" role="tabpanel"></section>
-      <div class="chapter-pager">
-        <button id="prevChapterBtn" type="button" class="ghost-btn">← Previous chapter</button>
-        <button id="nextChapterBtn" type="button" class="ghost-btn">Next chapter →</button>
-      </div>
+
+      <section id="scriptPanel" class="script-card" role="tabpanel" aria-live="polite" tabindex="-1"></section>
+      <nav class="chapter-pagination" aria-label="Chapter navigation">
+        <button id="prevChapter" type="button">← Previous</button>
+        <button id="nextChapter" type="button">Next →</button>
+      </nav>
     </section>
   </main>
-  <script src="./app.js"></script>
+  <footer class="footer">Sri Siva Gita · Offline reading edition</footer>
+  <script src="./app.js" defer></script>
 </body>
 </html>

@@ -1,19 +1,19 @@
-# Sri Siva Gita — Offline PWA (content-loaded build)
+# Sri Siva Gita — Chapters 1–3
 
-## Upload to GitHub Pages
-Upload the complete contents of this folder to the repository root (keep the `data/` folder). Enable GitHub Pages in repository settings.
+A static, offline-first reading PWA for GitHub Pages.
 
-## Scripture content included
-All 16 chapter JSON files are populated from the two PDFs supplied for this project:
-- Tamil source: `tamil_siva_gita.pdf` (chapter page ranges recorded in each chapter JSON).
-- Sanskrit source: `Shiva Gita.pdf` (chapter page ranges recorded in each chapter JSON).
+## Included
+- Chapters 1–3 from the supplied Word document.
+- Sanskrit verses written in Tamil script, preserving the two source lines of each verse.
+- Speaker labels retained in reading order.
+- Text-size controls, chapter navigation, local reading-state backup/restore, and offline caching.
 
-The app displays each chapter as continuous Tamil or Sanskrit text. Audio fields are intentionally empty; they can be filled later in `data/chapters.json`.
+## Important source note
+The supplied Word file contains Sanskrit transliteration in Tamil script, not a Tamil-language translation or a Devanagari Sanskrit edition. Therefore this build labels the content accurately as “Sanskrit source · in Tamil script”; it does not invent a second language tab.
 
-## Important transcription note
-The Tamil PDF's embedded text layer is not reliably extractable, so Tamil text was obtained using OCR. Sanskrit was also OCR-transcribed for consistent page-based extraction. This is a **populated working transcription, not a proofread critical edition**. OCR can misread characters, punctuation, verse numerals, sandhi, and the small superscript phonetic markers in the Tamil text. Inline numeric markers detected between Tamil letters were converted to Unicode superscripts where possible, but some marks may still need visual correction against the source PDFs. Please do not treat the transcription as error-free for chanting, teaching, or publication until it has been proofread.
+Chapter 3, verse 14 has no printed verse number in the supplied Word document. It is placed between verses 13 and 15 based on sequence and visibly flagged in the app. The source wording itself is retained.
 
-Each chapter JSON includes `source_pages` for checking the corresponding pages in the original PDFs. The script is stored as one continuous text block per language; verse-level audio sync is not implemented.
+Audio links have not been supplied, so the existing audio area reports that audio is not yet added.
 
-## Offline update
-The service worker cache is bumped to `siva-gita-v4`. After uploading, refresh the site once online so the new files are cached. If an older version persists, clear the site's cached data or unregister its service worker and reload.
+## Deploy
+Upload the contents of this folder to the root of a GitHub Pages repository. Open `index.html` through the published Pages URL. The app caches its three chapter files after the first successful load.

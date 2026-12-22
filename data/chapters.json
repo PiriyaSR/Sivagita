@@ -1,178 +1,20 @@
 [
   {
     "id": 1,
-    "slug": "ch-01",
-    "title_ta": "சிவ பக்தி ப்ரகர்ஷ வர்ணனம்",
-    "title_en": "Shiva Bhakti Utkarsha Nirupanam",
-    "title_sa": "शिवभक्त्युत्कर्षनिरूपणम्",
-    "ta_verses": null,
-    "sa_verses": null,
-    "youtube": null,
-    "content_status": "OCR transcription — review recommended"
+    "title_ta": "ஶிவப⁴க்த்யுத்கர்ஷநிரூபணம்ʼ",
+    "title_en": "Shiva Bhakti",
+    "title_sa": ""
   },
   {
     "id": 2,
-    "slug": "ch-02",
-    "title_ta": "வைராக்யோபதேசம்",
+    "title_ta": "வைராக்³யோபதே³ஶோ",
     "title_en": "Vairagya Upadesha",
-    "title_sa": "वैराग्योपदेशः",
-    "ta_verses": null,
-    "sa_verses": null,
-    "youtube": null,
-    "content_status": "OCR transcription — review recommended"
+    "title_sa": ""
   },
   {
     "id": 3,
-    "slug": "ch-03",
-    "title_ta": "விரஜா தீக்ஷா நிரூபணம்",
-    "title_en": "Viraja Diksha Nirupanam",
-    "title_sa": "विरजादीक्षानिरूपणम्",
-    "ta_verses": null,
-    "sa_verses": null,
-    "youtube": null,
-    "content_status": "OCR transcription — review recommended"
-  },
-  {
-    "id": 4,
-    "slug": "ch-04",
-    "title_ta": "சிவப் பிராதுர்பாவம்",
-    "title_en": "Shiva Pradurbhavam",
-    "title_sa": "शिवप्रादुर्भावः",
-    "ta_verses": null,
-    "sa_verses": null,
-    "youtube": null,
-    "content_status": "OCR transcription — review recommended"
-  },
-  {
-    "id": 5,
-    "slug": "ch-05",
-    "title_ta": "ராமனுக்கு வரம் வழங்குதல்",
-    "title_en": "Ramaaya Varapradanam",
-    "title_sa": "रामाय वरप्रदानम्",
-    "ta_verses": null,
-    "sa_verses": null,
-    "youtube": null,
-    "content_status": "OCR transcription — review recommended"
-  },
-  {
-    "id": 6,
-    "slug": "ch-06",
-    "title_ta": "விபூதி யோகம்",
-    "title_en": "Vibhuti Yogam",
-    "title_sa": "विभूतियोगः",
-    "ta_verses": null,
-    "sa_verses": null,
-    "youtube": null,
-    "content_status": "OCR transcription — review recommended"
-  },
-  {
-    "id": 7,
-    "slug": "ch-07",
-    "title_ta": "விச்வரூப தரிசனம்",
-    "title_en": "Vishvarupa Darshanam",
-    "title_sa": "विश्वरूपदर्शनम्",
-    "ta_verses": null,
-    "sa_verses": null,
-    "youtube": null,
-    "content_status": "OCR transcription — review recommended"
-  },
-  {
-    "id": 8,
-    "slug": "ch-08",
-    "title_ta": "பிண்ட உற்பத்தி",
-    "title_en": "Pindotpatti Kathanam",
-    "title_sa": "पिण्डोत्पत्तिकथनम्",
-    "ta_verses": null,
-    "sa_verses": null,
-    "youtube": null,
-    "content_status": "OCR transcription — review recommended"
-  },
-  {
-    "id": 9,
-    "slug": "ch-09",
-    "title_ta": "தேக ஸ்வரூப நிர்ணயம்",
-    "title_en": "Deha Svarupa Nirnayam",
-    "title_sa": "देहस्वरूपनिर्णयः",
-    "ta_verses": null,
-    "sa_verses": null,
-    "youtube": null,
-    "content_status": "OCR transcription — review recommended"
-  },
-  {
-    "id": 10,
-    "slug": "ch-10",
-    "title_ta": "ஜீவ ஸ்வரூபம்",
-    "title_en": "Jiva Svarupa Kathanam",
-    "title_sa": "जीवस्वरूपकथनम्",
-    "ta_verses": null,
-    "sa_verses": null,
-    "youtube": null,
-    "content_status": "OCR transcription — review recommended"
-  },
-  {
-    "id": 11,
-    "slug": "ch-11",
-    "title_ta": "ஜீவகதி நிரூபணம்",
-    "title_en": "Jiva Gatyadi Nirupanam",
-    "title_sa": "जीवगत्यादिनिरूपणम्",
-    "ta_verses": null,
-    "sa_verses": null,
-    "youtube": null,
-    "content_status": "OCR transcription — review recommended"
-  },
-  {
-    "id": 12,
-    "slug": "ch-12",
-    "title_ta": "உபாசனை ஞான பலன்",
-    "title_en": "Upasana Jnana Phalam",
-    "title_sa": "उपासनाज्ञानफलम्",
-    "ta_verses": null,
-    "sa_verses": null,
-    "youtube": null,
-    "content_status": "OCR transcription — review recommended"
-  },
-  {
-    "id": 13,
-    "slug": "ch-13",
-    "title_ta": "மோக்ஷ யோகம்",
-    "title_en": "Moksha Yogam",
-    "title_sa": "मोक्षयोगः",
-    "ta_verses": null,
-    "sa_verses": null,
-    "youtube": null,
-    "content_status": "OCR transcription — review recommended"
-  },
-  {
-    "id": 14,
-    "slug": "ch-14",
-    "title_ta": "பஞ்சகோச விளக்கம்",
-    "title_en": "Panchakosha Upapadanam",
-    "title_sa": "पञ्चकोशोपपादनम्",
-    "ta_verses": null,
-    "sa_verses": null,
-    "youtube": null,
-    "content_status": "OCR transcription — review recommended"
-  },
-  {
-    "id": 15,
-    "slug": "ch-15",
-    "title_ta": "பக்தி யோகம்",
-    "title_en": "Bhakti Yogam",
-    "title_sa": "भक्तियोगः",
-    "ta_verses": null,
-    "sa_verses": null,
-    "youtube": null,
-    "content_status": "OCR transcription — review recommended"
-  },
-  {
-    "id": 16,
-    "slug": "ch-16",
-    "title_ta": "கீதைக்கு அதிகாரி நிரூபணம்",
-    "title_en": "Gita Adhikari Nirupanam",
-    "title_sa": "गीताधिकारिनिरूपणम्",
-    "ta_verses": null,
-    "sa_verses": null,
-    "youtube": null,
-    "content_status": "OCR transcription — review recommended"
+    "title_ta": "விரஜாதீ³க்ஷாநிரூபணம்ʼ",
+    "title_en": "Viraja Diksha",
+    "title_sa": ""
   }
 ]

@@ -1,192 +1,98 @@
-const STORAGE_KEY = 'siva_gita_pwa_state_v3';
+'use strict';
+const STATE_KEY = 'siva-gita-reader-v3';
+const state = readState();
 let chapters = [];
-let currentChapter = null;
-let currentLang = 'ta';
-const scriptCache = new Map();
+let activeChapter = null;
+let activeLanguage = state.language === 'sa' ? 'sa' : 'ta';
+const chapterCache = new Map();
+const $ = id => document.getElementById(id);
 
-const $ = (id) => document.getElementById(id);
-const esc = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({
-  '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
-}[c]));
+function readState(){try{return JSON.parse(localStorage.getItem(STATE_KEY)||'{}')}catch{return {}}}
+function saveState(patch){Object.assign(state,patch);try{localStorage.setItem(STATE_KEY,JSON.stringify(state))}catch{setStatus('Could not save preferences on this device.')}}
+function setStatus(message){const el=$('offlineStatus');if(el)el.textContent=message}
+function safeText(value){return typeof value==='string'?value:''}
 
-function loadState() {
-  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
-  catch { return {}; }
-}
-function saveState(patch) {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...loadState(), ...patch })); }
-  catch (err) { console.warn('Could not save reading position.', err); }
-}
-
-async function init() {
-  registerServiceWorker();
-  try {
-    const res = await fetch('./data/chapters.json');
-    if (!res.ok) throw new Error(`Chapter index unavailable (${res.status})`);
-    chapters = await res.json();
-    if (!Array.isArray(chapters)) throw new Error('Invalid chapter index.');
+async function init(){
+  bindEvents();
+  try{
+    const response=await fetch('./data/chapters.json');
+    if(!response.ok)throw new Error(`Chapter index request failed (${response.status})`);
+    chapters=await response.json();
+    if(!Array.isArray(chapters)||chapters.length!==3)throw new Error('Chapter index must contain 3 chapters.');
     renderChapterGrid();
-    bindEvents();
-    const state = loadState();
-    if (state.lastChapter && chapters.some(c => c.id === state.lastChapter)) {
-      await openChapter(state.lastChapter, state.lastLang || 'ta');
+    setStatus(navigator.onLine?'Ready for reading.':'Offline mode.');
+    if(state.lastChapter)await openChapter(Number(state.lastChapter),state.language||'ta',false);
+  }catch(error){
+    $('homeView').innerHTML=`<div class="pending-box"><h1>Unable to load the chapter index</h1><p>Open the app once while online so the chapter list can be cached. Then reload.</p><p class="muted">${safeText(error.message)}</p></div>`;
+  }
+  if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>setStatus('Offline caching could not be enabled.'))}
+  window.addEventListener('online',()=>setStatus('Online · offline reading cache available.'));
+  window.addEventListener('offline',()=>setStatus('Offline mode · cached chapters remain available.'));
+}
+function bindEvents(){
+  $('homeBtn').addEventListener('click',showHome);$('backBtn').addEventListener('click',showHome);
+  $('tabTamil').addEventListener('click',()=>switchLanguage('ta'));$('tabSanskrit').addEventListener('click',()=>switchLanguage('sa'));
+  $('prevChapter').addEventListener('click',()=>moveChapter(-1));$('nextChapter').addEventListener('click',()=>moveChapter(1));
+  $('decreaseText').addEventListener('click',()=>changeTextSize(-.1));$('increaseText').addEventListener('click',()=>changeTextSize(.1));
+  $('exportBtn').addEventListener('click',exportState);
+  $('importInput').addEventListener('change',importState);
+}
+function renderChapterGrid(){
+  const grid=$('chapterGrid');grid.replaceChildren();
+  chapters.forEach(ch=>{
+    const button=document.createElement('button');button.type='button';button.className='chapter-card';
+    const num=document.createElement('span');num.className='chapter-number';num.textContent=String(ch.id).padStart(2,'0');
+    const label=document.createElement('span');label.className='chapter-label';label.textContent=`CHAPTER ${ch.id}`;
+    const name=document.createElement('span');name.className='chapter-name';name.textContent=ch.title_ta||'தமிழ் தலைப்பு சேர்க்கப்படவில்லை';
+    const en=document.createElement('span');en.className='chapter-english';en.textContent=ch.title_en;
+    button.append(num,label,name,en);button.addEventListener('click',()=>openChapter(ch.id,'ta'));grid.append(button);
+  });
+}
+function showHome(){$('chapterView').classList.add('hidden');$('homeView').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'})}
+async function openChapter(id,language='ta',scroll=true){
+  const ch=chapters.find(item=>item.id===Number(id));if(!ch)return;
+  activeChapter=ch;activeLanguage=language==='sa'?'sa':'ta';saveState({lastChapter:ch.id,language:activeLanguage});
+  $('homeView').classList.add('hidden');$('chapterView').classList.remove('hidden');
+  $('chapterCounter').textContent=`CHAPTER ${ch.id} / ${chapters.length}`;
+  $('chapterTitle').textContent=ch.title_ta||`அத்தியாயம் ${ch.id}`;
+  $('chapterTitleEn').textContent=ch.title_en||'';$('chapterTitleSa').textContent=ch.title_sa||'';
+  renderAudio(ch);updateLanguageTabs();updatePagination();await renderScript();
+  if(scroll)window.scrollTo({top:0,behavior:'smooth'});
+}
+function renderAudio(ch){
+  const box=$('audioSection');box.replaceChildren();
+  const top=document.createElement('div');top.className='audio-top';
+  const title=document.createElement('strong');title.textContent='Chapter audio';top.append(title);
+  if(ch.audio?.url){const link=document.createElement('a');link.className='audio-link';link.href=ch.audio.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open audio ↗';top.append(link)}
+  box.append(top);
+  if(ch.audio?.video_id){const frame=document.createElement('div');frame.className='audio-frame';const iframe=document.createElement('iframe');iframe.src=`https://www.youtube-nocookie.com/embed/${encodeURIComponent(ch.audio.video_id)}`;iframe.title=`${ch.title_en} audio`;iframe.loading='lazy';iframe.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';iframe.allowFullscreen=true;frame.append(iframe);box.append(frame)}
+  else{const note=document.createElement('p');note.className='audio-empty';note.textContent='Audio has not been added for this chapter yet.';box.append(note)}
+}
+function updateLanguageTabs(){const ta=activeLanguage==='ta';$('tabTamil').classList.toggle('active',ta);$('tabSanskrit').classList.toggle('active',!ta);$('tabTamil').setAttribute('aria-selected',String(ta));$('tabSanskrit').setAttribute('aria-selected',String(!ta))}
+async function switchLanguage(language){if(!activeChapter)return;activeLanguage=language;saveState({language});updateLanguageTabs();await renderScript()}
+async function loadChapterData(ch){if(chapterCache.has(ch.id))return chapterCache.get(ch.id);try{const r=await fetch(`./data/ch-${String(ch.id).padStart(2,'0')}.json`);if(!r.ok)throw new Error('not available');const data=await r.json();chapterCache.set(ch.id,data);return data}catch{return null}}
+async function renderScript(){
+  const panel=$('scriptPanel');panel.replaceChildren();const data=await loadChapterData(activeChapter);
+  const heading=document.createElement('div');heading.className='script-heading';
+  const label=document.createElement('strong');label.textContent='சம்ஸ்கிருத மூலம் · தமிழ் எழுத்தில்';
+  const count=document.createElement('span');count.textContent=data?.verses?.length?`${data.verses.length} verses`:'Content unavailable';heading.append(label,count);panel.append(heading);
+  if(!data||!Array.isArray(data.blocks)||!data.blocks.length){const empty=document.createElement('p');empty.className='pending-box';empty.textContent='Chapter text is unavailable.';panel.append(empty);return}
+  const list=document.createElement('div');list.className='verse-list';list.style.setProperty('--script-size',`${state.textSize||1.18}rem`);
+  data.blocks.forEach(block=>{
+    if(block.type==='speaker'){
+      const speaker=document.createElement('p');speaker.className='speaker-label';speaker.textContent=block.text;list.append(speaker);return;
     }
-  } catch (err) {
-    $('chapterGrid').innerHTML = `<p class="muted">Unable to load chapter list. Check that the <code>data/chapters.json</code> file is uploaded to GitHub.</p>`;
-    console.error(err);
-  }
+    const p=document.createElement('div');p.className='verse';
+    const content=document.createElement('span');content.className='verse-lines';
+    (block.lines||[]).forEach(line=>{const row=document.createElement('span');row.className='verse-line';row.textContent=line;content.append(row)});
+    if(block.source_number_present===false){const note=document.createElement('small');note.className='source-note';note.textContent='Verse 14 · number inferred from sequence; not printed in the source file.';content.append(note)}
+    p.append(content);list.append(p);
+  });
+  panel.append(list);
 }
-
-function registerServiceWorker() {
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(console.warn));
-  }
-}
-function bindEvents() {
-  $('homeBtn').addEventListener('click', showHome);
-  $('backBtn').addEventListener('click', showHome);
-  $('tabTamil').addEventListener('click', () => switchLang('ta'));
-  $('tabSanskrit').addEventListener('click', () => switchLang('sa'));
-  $('prevChapterBtn').addEventListener('click', () => moveChapter(-1));
-  $('nextChapterBtn').addEventListener('click', () => moveChapter(1));
-  $('exportBtn').addEventListener('click', exportData);
-  $('importInput').addEventListener('change', importData);
-}
-
-function renderChapterGrid() {
-  const grid = $('chapterGrid');
-  grid.replaceChildren();
-  for (const ch of chapters) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'ch-icon-card';
-    btn.innerHTML = `<div class="ch-glyph">${String(ch.id).padStart(2,'0')}</div>
-      <div class="ch-num">Chapter ${ch.id}</div>
-      <div class="ch-title-ta">${esc(ch.title_ta)}</div>
-      <div class="ch-title-en">${esc(ch.title_en)}</div>
-      <div class="ch-meta">${ch.youtube?.video_id ? 'Audio linked' : 'Audio pending'}</div>`;
-    btn.addEventListener('click', () => openChapter(ch.id, 'ta'));
-    grid.appendChild(btn);
-  }
-}
-function showHome() {
-  $('chapterView').classList.add('hidden');
-  $('homeView').classList.remove('hidden');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-async function openChapter(id, lang = 'ta') {
-  const ch = chapters.find(c => c.id === Number(id));
-  if (!ch) return;
-  currentChapter = ch;
-  currentLang = lang === 'sa' ? 'sa' : 'ta';
-  saveState({ lastChapter: ch.id, lastLang: currentLang });
-  $('homeView').classList.add('hidden');
-  $('chapterView').classList.remove('hidden');
-  $('chapterCounter').textContent = `Chapter ${ch.id} of ${chapters.length}`;
-  $('chapterTitleBlock').innerHTML = `<h1>${ch.id}. ${esc(ch.title_ta)}</h1>
-    <p class="sub">${esc(ch.title_en)} • ${esc(ch.title_sa)}</p>`;
-  renderAudio(ch);
-  updateTabButtons();
-  updatePager();
-  await renderFullScript(ch, currentLang);
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-function renderAudio(ch) {
-  const box = $('audioSection');
-  const yt = ch.youtube;
-  if (yt?.video_id) {
-    box.innerHTML = `<div class="audio-head"><strong>Audio Track (${esc(yt.channel || 'YouTube')} • ${esc(yt.duration || '')})</strong>
-      <a href="https://www.youtube.com/watch?v=${encodeURIComponent(yt.video_id)}" target="_blank" rel="noopener" style="color:var(--accent)">Open on YouTube ↗</a></div>
-      <div class="audio-frame"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(yt.video_id)}"
-      title="${esc(ch.title_en)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`;
-  } else {
-    box.innerHTML = `<span class="muted">No audio track linked yet for Chapter ${ch.id}.</span>`;
-  }
-}
-function updateTabButtons() {
-  const isTa = currentLang === 'ta';
-  $('tabTamil').classList.toggle('active', isTa);
-  $('tabSanskrit').classList.toggle('active', !isTa);
-  $('tabTamil').setAttribute('aria-selected', String(isTa));
-  $('tabSanskrit').setAttribute('aria-selected', String(!isTa));
-}
-async function switchLang(lang) {
-  if (!currentChapter) return;
-  currentLang = lang === 'sa' ? 'sa' : 'ta';
-  saveState({ lastChapter: currentChapter.id, lastLang: currentLang });
-  updateTabButtons();
-  await renderFullScript(currentChapter, currentLang);
-}
-async function getChapterData(ch) {
-  if (scriptCache.has(ch.slug)) return scriptCache.get(ch.slug);
-  try {
-    const r = await fetch(`./data/${ch.slug}.json`);
-    if (!r.ok) return null;
-    const data = await r.json();
-    if (!data || !Array.isArray(data.verses)) return null;
-    scriptCache.set(ch.slug, data);
-    return data;
-  } catch { return null; }
-}
-function verseText(v, lang) {
-  // Tamil and Sanskrit numbering are independent. Use n_ta / n_sa when supplied;
-  // fall back to n for older JSON. Text is kept as literal Unicode, including
-  // superscript phonetic markers such as க¹, க², க³ or explicit Unicode superscripts.
-  const number = lang === 'ta' ? (v.n_ta ?? v.n) : (v.n_sa ?? v.n);
-  const line = lang === 'ta' ? (v.ta || '') : (v.sa || '');
-  if (number === undefined || number === null || number === '') return line;
-  return `[${number}] ${line}`;
-}
-async function renderFullScript(ch, lang) {
-  const panel = $('scriptPanel');
-  const data = await getChapterData(ch);
-  const label = lang === 'ta' ? 'Tamil Full Script (தமிழ்)' : 'Sanskrit Full Script (संस्कृतम्)';
-  const verses = data?.verses || [];
-  const lines = verses.map(v => verseText(v, lang)).filter(Boolean);
-  const script = lines.join('\n\n');
-  if (!script.trim()) {
-    panel.innerHTML = `<div class="script-header"><strong>${label}</strong><span class="muted">Pending content</span></div>
-      <p class="muted">Full ${lang === 'ta' ? 'Tamil' : 'Sanskrit'} script for Chapter ${ch.id} has not been added to <code>data/${ch.slug}.json</code> yet.</p>`;
-    return;
-  }
-  panel.innerHTML = `<div class="script-header"><strong>${label}</strong><span class="muted">Source transcription</span></div>
-    <p class="muted ocr-note">Transcribed from the supplied PDF using OCR. Please compare with the original PDF for exact spelling and phonetic superscript marks.</p>
-    <div class="full-script-text ${lang}"></div>`;
-  // textContent prevents markup in source text from being interpreted; line breaks are preserved by CSS.
-  panel.querySelector('.full-script-text').textContent = script;
-}
-function updatePager() {
-  const index = chapters.findIndex(c => c.id === currentChapter.id);
-  $('prevChapterBtn').disabled = index <= 0;
-  $('nextChapterBtn').disabled = index >= chapters.length - 1;
-}
-function moveChapter(delta) {
-  if (!currentChapter) return;
-  const index = chapters.findIndex(c => c.id === currentChapter.id);
-  const next = chapters[index + delta];
-  if (next) openChapter(next.id, currentLang);
-}
-function exportData() {
-  const payload = { schema: 'siva-gita-reading-state-v1', ...loadState() };
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = 'siva-gita-reading-state.json'; a.click();
-  URL.revokeObjectURL(url);
-}
-async function importData(event) {
-  const file = event.target.files?.[0];
-  if (!file) return;
-  try {
-    const data = JSON.parse(await file.text());
-    if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('JSON must contain an object.');
-    const safe = {};
-    if (Number.isInteger(data.lastChapter) && chapters.some(c => c.id === data.lastChapter)) safe.lastChapter = data.lastChapter;
-    if (data.lastLang === 'ta' || data.lastLang === 'sa') safe.lastLang = data.lastLang;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(safe));
-    if (safe.lastChapter) await openChapter(safe.lastChapter, safe.lastLang || 'ta');
-    alert('Reading position imported.');
-  } catch (err) { alert(`Could not import this JSON: ${err.message}`); }
-  finally { event.target.value = ''; }
-}
+function updatePagination(){$('prevChapter').disabled=activeChapter.id===1;$('nextChapter').disabled=activeChapter.id===chapters.length}
+function moveChapter(direction){const next=activeChapter.id+direction;if(next>=1&&next<=chapters.length)openChapter(next,activeLanguage)}
+function changeTextSize(delta){const size=Math.min(1.8,Math.max(.9,(state.textSize||1.18)+delta));saveState({textSize:Number(size.toFixed(2))});const list=$('scriptPanel').querySelector('.verse-list');if(list)list.style.setProperty('--script-size',`${size}rem`)}
+function exportState(){const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='siva-gita-reading-backup.json';a.click();URL.revokeObjectURL(url)}
+async function importState(event){const file=event.target.files?.[0];if(!file)return;try{const imported=JSON.parse(await file.text());if(!imported||typeof imported!=='object'||Array.isArray(imported))throw new Error('Invalid backup format');const chapter=Number(imported.lastChapter);if(imported.lastChapter!==undefined&&(!Number.isInteger(chapter)||chapter<1||chapter>16))throw new Error('Invalid chapter number');localStorage.setItem(STATE_KEY,JSON.stringify(imported));Object.assign(state,imported);if(chapter)await openChapter(chapter,imported.language||'ta');}catch(error){alert(`Could not restore backup: ${error.message}`)}finally{event.target.value=''}}
 init();

@@ -1,10 +1,14 @@
 {
-  "name": "Sri Siva Gita",
+  "id": "./",
+  "name": "Sri Siva Gita Reader",
   "short_name": "Siva Gita",
-  "start_url": "./",
+  "description": "Offline-first Tamil and Sanskrit Siva Gita reading app.",
+  "lang": "ta",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#11151d",
-  "theme_color": "#11151d",
-  "description": "Offline Tamil and Sanskrit reading edition of Sri Siva Gita."
+  "orientation": "portrait",
+  "background_color": "#f5f3ed",
+  "theme_color": "#26352c",
+  "icons": [{"src":"./icons/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
 }
