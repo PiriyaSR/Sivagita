@@ -3,18 +3,30 @@
     "id": 1,
     "title_ta": "ஶிவப⁴க்த்யுத்கர்ஷநிரூபணம்ʼ",
     "title_en": "Shiva Bhakti",
-    "title_sa": ""
+    "title_sa": "",
+    "audio": {
+      "url": "https://youtu.be/CoijYfeI89Y",
+      "video_id": "CoijYfeI89Y"
+    }
   },
   {
     "id": 2,
     "title_ta": "வைராக்³யோபதே³ஶோ",
     "title_en": "Vairagya Upadesha",
-    "title_sa": ""
+    "title_sa": "",
+    "audio": {
+      "url": "https://youtu.be/Lf-Vx4f0cCg",
+      "video_id": "Lf-Vx4f0cCg"
+    }
   },
   {
     "id": 3,
     "title_ta": "விரஜாதீ³க்ஷாநிரூபணம்ʼ",
     "title_en": "Viraja Diksha",
-    "title_sa": ""
+    "title_sa": "",
+    "audio": {
+      "url": "https://youtu.be/PfVbRmJpGjg",
+      "video_id": "PfVbRmJpGjg"
+    }
   }
 ]

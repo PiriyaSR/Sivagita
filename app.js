@@ -5,6 +5,9 @@ let chapters = [];
 let activeChapter = null;
 let activeLanguage = state.language === 'sa' ? 'sa' : 'ta';
 const chapterCache = new Map();
+let activeAudioUrl = null;
+const AUDIO_DB = 'siva-gita-audio-library';
+const AUDIO_STORE = 'chapter-audio';
 const $ = id => document.getElementById(id);
 
 function readState(){try{return JSON.parse(localStorage.getItem(STATE_KEY)||'{}')}catch{return {}}}
@@ -56,18 +59,37 @@ async function openChapter(id,language='ta',scroll=true){
   $('chapterCounter').textContent=`CHAPTER ${ch.id} / ${chapters.length}`;
   $('chapterTitle').textContent=ch.title_ta||`அத்தியாயம் ${ch.id}`;
   $('chapterTitleEn').textContent=ch.title_en||'';$('chapterTitleSa').textContent=ch.title_sa||'';
-  renderAudio(ch);updateLanguageTabs();updatePagination();await renderScript();
+  await renderAudio(ch);updateLanguageTabs();updatePagination();await renderScript();
   if(scroll)window.scrollTo({top:0,behavior:'smooth'});
 }
-function renderAudio(ch){
+function openAudioDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(AUDIO_DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(AUDIO_STORE))req.result.createObjectStore(AUDIO_STORE)};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+async function getChapterAudio(id){const db=await openAudioDB();return new Promise((resolve,reject)=>{const tx=db.transaction(AUDIO_STORE,'readonly');const req=tx.objectStore(AUDIO_STORE).get(String(id));req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error)})}
+async function saveChapterAudio(id,file){const db=await openAudioDB();return new Promise((resolve,reject)=>{const tx=db.transaction(AUDIO_STORE,'readwrite');tx.objectStore(AUDIO_STORE).put({blob:file,name:file.name,type:file.type||'audio/mpeg',savedAt:Date.now()},String(id));tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}
+async function deleteChapterAudio(id){const db=await openAudioDB();return new Promise((resolve,reject)=>{const tx=db.transaction(AUDIO_STORE,'readwrite');tx.objectStore(AUDIO_STORE).delete(String(id));tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error)})}
+function expectedAudioName(id){return `chapter-${String(id).padStart(2,'0')}.mp3`}
+async function renderAudio(ch){
   const box=$('audioSection');box.replaceChildren();
   const top=document.createElement('div');top.className='audio-top';
   const title=document.createElement('strong');title.textContent='Chapter audio';top.append(title);
-  if(ch.audio?.url){const link=document.createElement('a');link.className='audio-link';link.href=ch.audio.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open audio ↗';top.append(link)}
+  const audioPath=`./data/audio/${expectedAudioName(ch.id)}`;
+  // Audio is served from the GitHub repository, so the same file is available
+  // to every visitor and can be cached by the service worker for offline use.
+  try{
+    const response=await fetch(audioPath,{method:'HEAD',cache:'no-store'});
+    if(response.ok){
+      const player=document.createElement('audio');player.className='local-audio-player';player.controls=true;player.preload='metadata';player.src=audioPath;player.setAttribute('aria-label',`${ch.title_en} chapter audio`);
+      box.append(top,player);
+      const info=document.createElement('p');info.className='audio-file-info';info.textContent=`Repository audio · ${expectedAudioName(ch.id)} · cached for offline playback after it has been loaded online.`;box.append(info);
+      return;
+    }
+  }catch{}
+  if(ch.audio?.url){const link=document.createElement('a');link.className='audio-link';link.href=ch.audio.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open YouTube audio ↗';top.append(link)}
   box.append(top);
   if(ch.audio?.video_id){const frame=document.createElement('div');frame.className='audio-frame';const iframe=document.createElement('iframe');iframe.src=`https://www.youtube-nocookie.com/embed/${encodeURIComponent(ch.audio.video_id)}`;iframe.title=`${ch.title_en} audio`;iframe.loading='lazy';iframe.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';iframe.allowFullscreen=true;frame.append(iframe);box.append(frame)}
-  else{const note=document.createElement('p');note.className='audio-empty';note.textContent='Audio has not been added for this chapter yet.';box.append(note)}
+  const note=document.createElement('p');note.className='audio-empty';note.textContent=`No repository MP3 found. Add ${expectedAudioName(ch.id)} to data/audio/ in your GitHub repository. YouTube playback needs internet.`;box.append(note);
 }
+function expectedAudioName(id){return `chapter-${String(id).padStart(2,'0')}.mp3`}
+
 function updateLanguageTabs(){const ta=activeLanguage==='ta';$('tabTamil').classList.toggle('active',ta);$('tabSanskrit').classList.toggle('active',!ta);$('tabTamil').setAttribute('aria-selected',String(ta));$('tabSanskrit').setAttribute('aria-selected',String(!ta))}
 async function switchLanguage(language){if(!activeChapter)return;activeLanguage=language;saveState({language});updateLanguageTabs();await renderScript()}
 async function loadChapterData(ch){if(chapterCache.has(ch.id))return chapterCache.get(ch.id);try{const r=await fetch(`./data/ch-${String(ch.id).padStart(2,'0')}.json`);if(!r.ok)throw new Error('not available');const data=await r.json();chapterCache.set(ch.id,data);return data}catch{return null}}
